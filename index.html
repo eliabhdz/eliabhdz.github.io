@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eliab Medrano</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0f0f11;
+      --surface:  #18181c;
+      --border:   #2a2a32;
+      --accent:   #7c6aff;
+      --accent2:  #ff6ab0;
+      --text:     #e8e8f0;
+      --muted:    #6b6b80;
+      --card-bg:  #1a1a20;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ── NOISE TEXTURE ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.5;
+    }
+
+    /* ── GLOW BLOB ── */
+    .blob {
+      position: fixed;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(124,106,255,0.08) 0%, transparent 70%);
+      top: -200px;
+      right: -100px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── LAYOUT ── */
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ── NAV ── */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 0 0;
+    }
+
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      transition: color .2s;
+    }
+    .nav-link:hover { color: var(--text); }
+
+    /* ── HERO ── */
+    .hero {
+      padding: 80px 0 64px;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--accent);
+      background: rgba(124,106,255,0.1);
+      border: 1px solid rgba(124,106,255,0.2);
+      border-radius: 100px;
+      padding: 4px 14px;
+      margin-bottom: 24px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.4rem, 6vw, 4rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 480px;
+      margin-bottom: 36px;
+      font-weight: 300;
+    }
+
+    .hero-sub strong {
+      color: var(--text);
+      font-weight: 400;
+    }
+
+    .hero-links {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 22px;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all .2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+    }
+    .btn-primary:hover { opacity: 0.85; transform: translateY(-1px); }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+
+    /* ── DIVIDER ── */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 0 0 56px;
+    }
+
+    /* ── SECTION HEADER ── */
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .section-count {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2px 9px;
+      border-radius: 100px;
+    }
+
+    /* ── NICE SITES GRID ── */
+    .sites-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 64px;
+    }
+
+    .site-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      transition: all .2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .site-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(124,106,255,0.05), rgba(255,106,176,0.05));
+      opacity: 0;
+      transition: opacity .2s;
+    }
+
+    .site-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 12px 40px rgba(124,106,255,0.1); }
+    .site-card:hover::before { opacity: 1; }
+
+    .site-emoji {
+      font-size: 2rem;
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    .site-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+    }
+
+    .site-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .site-arrow {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      color: var(--muted);
+      font-size: 1rem;
+      transition: all .2s;
+    }
+    .site-card:hover .site-arrow { color: var(--accent); transform: translate(2px,-2px); }
+
+    /* ── REPOS GRID ── */
+    .repos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+      margin-bottom: 80px;
+    }
+
+    .repo-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: all .2s;
+    }
+
+    .repo-card:hover { border-color: var(--border); background: var(--surface); transform: translateY(-2px); }
+
+    .repo-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--accent);
+    }
+
+    .repo-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+      flex: 1;
+      line-height: 1.5;
+    }
+
+    .repo-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .repo-lang {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .lang-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #3178c6;
+    }
+
+    .lang-dot.csharp  { background: #178600; }
+    .lang-dot.js      { background: #f1e05a; }
+    .lang-dot.html    { background: #e34c26; }
+    .lang-dot.ts      { background: #3178c6; }
+    .lang-dot.python  { background: #3572A5; }
+    .lang-dot.css     { background: #563d7c; }
+
+    /* ── LOADING / EMPTY ── */
+    .loading-row {
+      display: flex;
+      gap: 14px;
+    }
+
+    .skeleton {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      height: 120px;
+      flex: 1;
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+
+    @keyframes pulse { 0%,100% { opacity: .4 } 50% { opacity: .8 } }
+
+    .empty-state {
+      color: var(--muted);
+      font-size: 0.875rem;
+      padding: 24px 0;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .footer-text {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .footer-gh {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: color .2s;
+    }
+    .footer-gh:hover { color: var(--text); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 500px) {
+      .hero { padding: 56px 0 48px; }
+      .sites-grid, .repos-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="blob"></div>
+
+  <div class="wrapper">
+    <nav>
+      <span class="nav-logo">eliabhdz</span>
+      <a class="nav-link" href="https://github.com/eliabhdz" target="_blank">GitHub ↗</a>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-tag">Based in México 🇲🇽</div>
+      <h1>Hey, I'm <span>Eliab.</span><br>I build things.</h1>
+      <p class="hero-sub">
+        Backend dev by trade — <strong>.NET, SQL Server, clean architecture.</strong><br>
+        Occasionally I make fun stuff for people I love.
+      </p>
+      <div class="hero-links">
+        <a class="btn btn-primary" href="https://github.com/eliabhdz" target="_blank">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          GitHub
+        </a>
+        <a class="btn btn-ghost" href="mailto:mm@megabsys.mx">
+          Say hi ✉
+        </a>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- NICE SITES -->
+    <div class="section-header">
+      <h2 class="section-title">Things I made for fun</h2>
+      <span class="section-count" id="sites-count">...</span>
+    </div>
+
+    <div class="sites-grid" id="sites-grid">
+      <!-- auto-populated -->
+    </div>
+
+    <!-- REPOS -->
+    <div class="section-header">
+      <h2 class="section-title">Projects on GitHub</h2>
+      <span class="section-count" id="repos-count">...</span>
+    </div>
+
+    <div class="repos-grid" id="repos-grid">
+      <div class="loading-row">
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+      </div>
+    </div>
+
+    <footer>
+      <span class="footer-text">Built with care. Updated automatically from GitHub.</span>
+      <a class="footer-gh" href="https://github.com/eliabhdz" target="_blank">
+        <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        eliabhdz
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    const GITHUB_USER = 'eliabhdz';
+    const PAGES_REPO  = 'eliabhdz.github.io';
+
+    // ── Map of known site metadata ──────────────────────────────────────────
+    const SITE_META = {
+      'mothers-day.html':   { emoji: '🌸', name: "Mother's Day — Rose",   desc: 'A soft pink tribute with falling petals.' },
+      'mothers-day-2.html': { emoji: '🌼', name: "Mother's Day — Warm",   desc: 'Golden confetti celebration.' },
+      'mothers-day-3.html': { emoji: '🎟️', name: "Mother's Day — Mystery", desc: 'A secret prize, revealed under the stars.' },
+    };
+
+    // ── Language dot class helper ────────────────────────────────────────────
+    function langClass(lang) {
+      if (!lang) return '';
+      const map = { 'C#': 'csharp', 'JavaScript': 'js', 'HTML': 'html', 'TypeScript': 'ts', 'Python': 'python', 'CSS': 'css' };
+      return map[lang] || '';
+    }
+
+    // ── Fetch nice sites from this repo's contents ───────────────────────────
+    async function loadSites() {
+      const grid  = document.getElementById('sites-grid');
+      const count = document.getElementById('sites-count');
+
+      try {
+        const res   = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${PAGES_REPO}/contents/`);
+        const files = await res.json();
+
+        // Only HTML files that aren't index.html
+        const htmlFiles = Array.isArray(files)
+          ? files.filter(f => f.name.endsWith('.html') && f.name !== 'index.html')
+          : [];
+
+        count.textContent = htmlFiles.length;
+
+        if (htmlFiles.length === 0) {
+          grid.innerHTML = `<p class="empty-state">No sites yet — they'll appear here automatically once uploaded.</p>`;
+          return;
+        }
+
+        grid.innerHTML = htmlFiles.map(file => {
+          const meta = SITE_META[file.name] || {
+            emoji: '🌐',
+            name: file.name.replace('.html', '').replace(/-/g, ' '),
+            desc: 'A nice little website.',
+          };
+          return `
+            <a class="site-card" href="${file.name}" target="_blank">
+              <span class="site-arrow">↗</span>
+              <span class="site-emoji">${meta.emoji}</span>
+              <div class="site-name">${meta.name}</div>
+              <div class="site-desc">${meta.desc}</div>
+            </a>`;
+        }).join('');
+
+      } catch (e) {
+        count.textContent = '—';
+        grid.innerHTML = `<p class="empty-state">Couldn't load sites right now.</p>`;
+      }
+    }
+
+    // ── Fetch repos from GitHub API ──────────────────────────────────────────
+    async function loadRepos() {
+      const grid  = document.getElementById('repos-grid');
+      const count = document.getElementById('repos-count');
+
+      try {
+        const res   = await fetch(`https://api.github.com/users/${GITHUB_USER}/repos?sort=updated&per_page=12`);
+        const repos = await res.json();
+
+        // Exclude the github.io repo and profile readme
+        const filtered = repos.filter(r => r.name !== PAGES_REPO && r.name !== GITHUB_USER);
+
+        count.textContent = filtered.length;
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `<p class="empty-state">No repos to show yet — push something to GitHub and it'll appear here.</p>`;
+          return;
+        }
+
+        grid.innerHTML = filtered.map(repo => `
+          <a class="repo-card" href="${repo.html_url}" target="_blank">
+            <div class="repo-name">${repo.name}</div>
+            <div class="repo-desc">${repo.description || 'No description yet.'}</div>
+            <div class="repo-meta">
+              ${repo.language ? `
+                <span class="repo-lang">
+                  <span class="lang-dot ${langClass(repo.language)}"></span>
+                  ${repo.language}
+                </span>` : ''}
+              ${repo.stargazers_count > 0 ? `<span>★ ${repo.stargazers_count}</span>` : ''}
+              <span>${repo.fork ? '🍴 fork' : ''}</span>
+            </div>
+          </a>`).join('');
+
+      } catch (e) {
+        count.textContent = '—';
+        grid.innerHTML = `<p class="empty-state">Couldn't load repos right now.</p>`;
+      }
+    }
+
+    loadSites();
+    loadRepos();
+  </script>
+</body>
+</html>

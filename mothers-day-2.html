@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feliz Día de las Madres 🌼</title>
+  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Nunito:ital,wght@0,400;0,600;0,800;1,400;1,600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold:    #f5a623;
+      --amber:   #e07b00;
+      --red:     #c0392b;
+      --deep:    #7b1c10;
+      --terra:   #d4540a;
+      --cream:   #fffbf0;
+      --text:    #2d1200;
+      --muted:   #8a5e3a;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { background: var(--cream); font-family: 'Nunito', sans-serif; }
+
+    /* ── CONFETTI CANVAS ── */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ═══════════════════════════════
+       OVERLAY
+    ═══════════════════════════════ */
+    #overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(ellipse at 60% 40%, #fff3cd 0%, #ffe0a0 40%, #ffb347 100%);
+      animation: fadeIn .4s ease;
+    }
+
+    @keyframes fadeIn  { from { opacity: 0 } to { opacity: 1 } }
+    @keyframes fadeOut { from { opacity: 1 } to { opacity: 0 } }
+    @keyframes popIn   { from { opacity: 0; transform: scale(.85) } to { opacity: 1; transform: scale(1) } }
+    @keyframes sway    { 0%,100% { transform: rotate(-4deg) } 50% { transform: rotate(4deg) } }
+    @keyframes bounce  { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
+    @keyframes spin    { to { transform: rotate(360deg) } }
+    @keyframes glow    { 0%,100% { text-shadow: 0 0 20px rgba(245,166,35,.6) } 50% { text-shadow: 0 0 40px rgba(245,166,35,1), 0 0 60px rgba(224,123,0,.4) } }
+    @keyframes ripple  { 0% { transform: scale(1); opacity: 1 } 100% { transform: scale(2.5); opacity: 0 } }
+
+    .overlay-box {
+      background: #fff;
+      border-radius: 24px;
+      padding: 44px 40px 40px;
+      max-width: 460px;
+      width: 92%;
+      box-shadow: 0 0 0 6px var(--gold), 0 24px 60px rgba(192,57,43,.2);
+      text-align: center;
+      animation: popIn .5s cubic-bezier(.34,1.56,.64,1);
+      position: relative;
+    }
+
+    .overlay-box::before, .overlay-box::after {
+      content: '✦';
+      position: absolute;
+      font-size: 28px;
+      color: var(--gold);
+      top: -14px;
+    }
+    .overlay-box::before { left: 24px; }
+    .overlay-box::after  { right: 24px; }
+
+    .overlay-emoji {
+      font-size: 56px;
+      display: block;
+      margin-bottom: 10px;
+      animation: sway 2.5s ease-in-out infinite;
+    }
+
+    .overlay-title {
+      font-family: 'Abril Fatface', serif;
+      font-size: 28px;
+      color: var(--deep);
+      margin-bottom: 6px;
+      letter-spacing: .01em;
+    }
+
+    .overlay-sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 28px;
+      line-height: 1.65;
+    }
+
+    .field-label {
+      display: block;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--terra);
+      margin-bottom: 6px;
+    }
+
+    .field-input, .field-textarea {
+      width: 100%;
+      border: 2.5px solid #ffd070;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      background: #fffdf5;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+      margin-bottom: 18px;
+    }
+
+    .field-input:focus, .field-textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(245,166,35,.2);
+    }
+
+    .field-textarea { resize: vertical; min-height: 88px; line-height: 1.5; }
+
+    .field-hint {
+      font-size: 12px;
+      color: #b08045;
+      text-align: left;
+      margin-top: -14px;
+      margin-bottom: 20px;
+    }
+
+    .btn-go {
+      display: block;
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--gold), var(--terra));
+      color: #fff;
+      font-family: 'Nunito', sans-serif;
+      font-size: 17px;
+      font-weight: 800;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      letter-spacing: .02em;
+      transition: transform .15s, box-shadow .15s;
+      box-shadow: 0 6px 22px rgba(192,57,43,.35);
+    }
+    .btn-go:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(192,57,43,.4); }
+    .btn-go:active { transform: translateY(0); }
+
+    /* ═══════════════════════════════
+       GIFT PAGE
+    ═══════════════════════════════ */
+    #gift { display: none; position: relative; z-index: 1; }
+
+    .re-edit {
+      position: fixed;
+      top: 16px; right: 16px;
+      z-index: 10;
+      background: rgba(255,255,255,.9);
+      border: 2px solid var(--gold);
+      border-radius: 24px;
+      padding: 7px 16px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--amber);
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: background .2s;
+    }
+    .re-edit:hover { background: #fff; }
+
+    /* ── BANNER ── */
+    .banner {
+      background: linear-gradient(135deg, #c0392b 0%, #e07b00 50%, #f5a623 100%);
+      padding: 70px 24px 80px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      clip-path: polygon(0 0, 100% 0, 100% 88%, 50% 100%, 0 88%);
+    }
+
+    .banner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(255,255,255,.12) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(255,255,255,.08) 0%, transparent 50%);
+    }
+
+    .banner-flowers {
+      font-size: 52px;
+      display: block;
+      margin-bottom: 16px;
+      animation: bounce 2.5s ease-in-out infinite;
+      position: relative;
+    }
+
+    .banner-label {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.85);
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .banner-title {
+      font-family: 'Abril Fatface', serif;
+      font-size: clamp(42px, 10vw, 80px);
+      color: #fff;
+      line-height: 1.05;
+      animation: glow 3s ease-in-out infinite;
+      position: relative;
+      text-shadow: 0 4px 20px rgba(0,0,0,.2);
+    }
+
+    .banner-name {
+      font-family: 'Nunito', sans-serif;
+      font-size: clamp(22px, 5vw, 38px);
+      font-weight: 800;
+      font-style: italic;
+      color: #fff9e0;
+      margin-top: 12px;
+      position: relative;
+      text-shadow: 0 2px 10px rgba(0,0,0,.15);
+    }
+
+    /* ── PAPEL PICADO BAR ── */
+    .papel {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      overflow: hidden;
+      background: var(--gold);
+      padding: 10px 0;
+      flex-wrap: wrap;
+    }
+
+    .papel span {
+      font-size: 22px;
+      padding: 0 6px;
+      animation: sway 1.8s ease-in-out infinite;
+    }
+    .papel span:nth-child(2n)   { animation-delay: .3s; }
+    .papel span:nth-child(3n)   { animation-delay: .6s; }
+    .papel span:nth-child(4n)   { animation-delay: .9s; }
+
+    /* ── LETTER SECTION ── */
+    .letter-wrap {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 60px 24px 40px;
+    }
+
+    .letter-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .letter-line {
+      flex: 1;
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold), var(--terra));
+      border-radius: 2px;
+    }
+
+    .letter-badge {
+      font-family: 'Abril Fatface', serif;
+      font-size: 18px;
+      color: var(--deep);
+      white-space: nowrap;
+    }
+
+    .letter-card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 40px 44px;
+      box-shadow: 8px 8px 0 var(--gold), 0 0 0 2.5px var(--amber);
+      position: relative;
+    }
+
+    .letter-card::after {
+      content: '🌻';
+      position: absolute;
+      bottom: -18px;
+      right: 24px;
+      font-size: 36px;
+    }
+
+    .letter-text {
+      font-size: clamp(15px, 2.2vw, 18px);
+      line-height: 2;
+      color: var(--text);
+      white-space: pre-line;
+      font-weight: 600;
+    }
+
+    /* ── REASONS ── */
+    .reasons-wrap {
+      max-width: 840px;
+      margin: 60px auto 0;
+      padding: 0 24px 60px;
+    }
+
+    .reasons-header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .reasons-title {
+      font-family: 'Abril Fatface', serif;
+      font-size: clamp(24px, 4vw, 36px);
+      color: var(--deep);
+      margin-bottom: 6px;
+    }
+
+    .reasons-sub {
+      font-size: 14px;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .reasons-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .reason {
+      background: #fff;
+      border-radius: 18px;
+      padding: 24px 22px;
+      border-left: 6px solid var(--gold);
+      box-shadow: 4px 4px 0 rgba(245,166,35,.3);
+      transition: transform .2s, box-shadow .2s;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .reason:hover {
+      transform: translate(-3px, -3px);
+      box-shadow: 7px 7px 0 rgba(245,166,35,.4);
+    }
+
+    .reason:nth-child(2n) { border-left-color: var(--red); box-shadow: 4px 4px 0 rgba(192,57,43,.2); }
+    .reason:nth-child(2n):hover { box-shadow: 7px 7px 0 rgba(192,57,43,.3); }
+    .reason:nth-child(3n) { border-left-color: var(--terra); box-shadow: 4px 4px 0 rgba(212,84,10,.2); }
+    .reason:nth-child(3n):hover { box-shadow: 7px 7px 0 rgba(212,84,10,.3); }
+
+    .reason-icon { font-size: 28px; flex-shrink: 0; margin-top: 2px; }
+    .reason-text { font-size: 14px; line-height: 1.65; color: var(--text); font-weight: 600; }
+
+    /* ── HUG SECTION ── */
+    .hug-section {
+      background: linear-gradient(135deg, #f5a623 0%, #c0392b 100%);
+      padding: 60px 24px;
+      text-align: center;
+      clip-path: polygon(0 12%, 50% 0, 100% 12%, 100% 100%, 0 100%);
+      margin-top: 20px;
+    }
+
+    .hug-title {
+      font-family: 'Abril Fatface', serif;
+      font-size: clamp(22px, 4vw, 32px);
+      color: #fff;
+      margin-bottom: 28px;
+      text-shadow: 0 2px 10px rgba(0,0,0,.15);
+    }
+
+    .hug-btn {
+      background: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 120px;
+      height: 120px;
+      font-size: 52px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 30px rgba(0,0,0,.2);
+      transition: transform .15s;
+      position: relative;
+    }
+    .hug-btn:hover { transform: scale(1.08); }
+    .hug-btn:active { transform: scale(.95); }
+
+    .ripple {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3px solid rgba(255,255,255,.6);
+      animation: ripple 1.2s ease-out infinite;
+      pointer-events: none;
+    }
+
+    .hug-response {
+      margin-top: 24px;
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+      opacity: 0;
+      transition: opacity .4s;
+      font-style: italic;
+    }
+    .hug-response.show { opacity: 1; }
+
+    /* ── FOOTER ── */
+    .footer {
+      background: var(--deep);
+      padding: 28px 24px;
+      text-align: center;
+    }
+
+    .footer-text {
+      font-size: 13px;
+      color: rgba(255,255,255,.6);
+      font-weight: 600;
+    }
+
+    @media (max-width: 500px) {
+      .letter-card { padding: 28px 22px; }
+      .overlay-box { padding: 36px 22px 32px; }
+      .banner { padding: 56px 20px 70px; clip-path: polygon(0 0, 100% 0, 100% 92%, 50% 100%, 0 92%); }
+      .hug-section { clip-path: polygon(0 6%, 50% 0, 100% 6%, 100% 100%, 0 100%); }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<!-- ════════════════ OVERLAY ════════════════ -->
+<div id="overlay">
+  <div class="overlay-box">
+    <span class="overlay-emoji">🌼</span>
+    <h1 class="overlay-title">¡Para tu Mamá con todo!</h1>
+    <p class="overlay-sub">Ponle su nombre y un mensaje, y armamos algo que se lo va a llegar al corazón.</p>
+
+    <label class="field-label" for="mom-name">¿Cómo se llama tu mamá?</label>
+    <input class="field-input" id="mom-name" type="text" placeholder="p. ej. Rosario, Mamá, Amá, Jefa…" maxlength="40" />
+
+    <label class="field-label" for="custom-msg">Un mensajito para ella</label>
+    <textarea class="field-textarea" id="custom-msg" placeholder="Déjalo en blanco y yo escribo algo hermoso por ti…" maxlength="600"></textarea>
+    <p class="field-hint">Opcional — o déjame escribirlo yo.</p>
+
+    <button class="btn-go" onclick="startGift()">¡Abrir su regalo! 🎁</button>
+  </div>
+</div>
+
+<!-- ════════════════ GIFT ════════════════ -->
+<div id="gift">
+  <button class="re-edit" onclick="rePersonalize()">✏️ Personalizar</button>
+
+  <!-- BANNER -->
+  <section class="banner">
+    <span class="banner-flowers">🌻🌼🌸</span>
+    <p class="banner-label">Con todo el amor del mundo</p>
+    <h1 class="banner-title">Feliz Día<br />de las Madres</h1>
+    <p class="banner-name" id="display-name">Mamá</p>
+  </section>
+
+  <!-- PAPEL PICADO -->
+  <div class="papel">
+    <span>🔶</span><span>🌼</span><span>🔷</span><span>🌸</span><span>🔶</span><span>🌺</span>
+    <span>🔷</span><span>🌼</span><span>🔶</span><span>🌸</span><span>🔷</span><span>🌺</span>
+    <span>🔶</span><span>🌼</span><span>🔷</span><span>🌸</span><span>🔶</span><span>🌺</span>
+  </div>
+
+  <!-- LETTER -->
+  <section class="letter-wrap">
+    <div class="letter-header">
+      <div class="letter-line"></div>
+      <span class="letter-badge">📜 Carta para ti</span>
+      <div class="letter-line"></div>
+    </div>
+    <div class="letter-card">
+      <p class="letter-text" id="display-msg"></p>
+    </div>
+  </section>
+
+  <!-- REASONS -->
+  <section class="reasons-wrap">
+    <div class="reasons-header">
+      <h2 class="reasons-title">¿Por qué te amamos tanto?</h2>
+      <p class="reasons-sub">Solo unas razones — la lista en realidad no tiene fin.</p>
+    </div>
+    <div class="reasons-list">
+      <div class="reason">
+        <span class="reason-icon">🫂</span>
+        <p class="reason-text">Tus abrazos curan cosas que ninguna medicina puede.</p>
+      </div>
+      <div class="reason">
+        <span class="reason-icon">🌮</span>
+        <p class="reason-text">Tu sazón es única — nadie cocina como tú y todos lo saben.</p>
+      </div>
+      <div class="reason">
+        <span class="reason-icon">💪</span>
+        <p class="reason-text">Cargas más de lo que nadie ve — y lo haces ver fácil.</p>
+      </div>
+      <div class="reason">
+        <span class="reason-icon">😂</span>
+        <p class="reason-text">Tu risa y tu forma de ser nos alegra hasta los peores días.</p>
+      </div>
+      <div class="reason">
+        <span class="reason-icon">🧠</span>
+        <p class="reason-text">Tu sabiduría siempre llega justo cuando más se necesita.</p>
+      </div>
+      <div class="reason">
+        <span class="reason-icon">❤️</span>
+        <p class="reason-text">Amas sin condiciones — y eso nos cambia para siempre.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HUG -->
+  <section class="hug-section">
+    <h2 class="hug-title">¡Mándale un abrazo virtual!</h2>
+    <button class="hug-btn" onclick="sendHug()" id="hug-btn">
+      <div class="ripple"></div>
+      🤗
+    </button>
+    <p class="hug-response" id="hug-msg">¡Con todo el amor del mundo, Mamá! 🌻❤️</p>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <p class="footer-text">Hecho con amor ❤️ · Feliz Día de las Madres</p>
+  </footer>
+</div>
+
+<script>
+/* ── DEFAULT MESSAGE ── */
+const DEFAULT_MSG =
+`Mamá,
+
+Hay cosas que nunca se dicen suficiente, y una de ellas es: gracias.
+
+Gracias por las noches en vela, por los madrugones, por la paciencia que tuviste cuando era más difícil tenerla. Por enseñarnos — sin palabras — qué es amar de verdad.
+
+No hay manera de pagarte todo lo que nos has dado. Pero hoy, al menos, queremos que sepas que te lo reconocemos. Que te vemos. Que te amamos con todo.
+
+¡Feliz Día de las Madres! 🌻❤️`;
+
+/* ── START ── */
+function startGift() {
+  const name = document.getElementById('mom-name').value.trim() || 'Mamá';
+  const msg  = document.getElementById('custom-msg').value.trim() || DEFAULT_MSG;
+
+  document.getElementById('display-name').textContent = name;
+  document.getElementById('display-msg').textContent  = msg;
+
+  const ov = document.getElementById('overlay');
+  ov.style.animation = 'fadeOut .45s ease forwards';
+  setTimeout(() => {
+    ov.style.display = 'none';
+    const g = document.getElementById('gift');
+    g.style.display = 'block';
+    g.style.animation = 'fadeIn .5s ease';
+    startConfetti();
+  }, 440);
+}
+
+/* ── RE-PERSONALIZE ── */
+function rePersonalize() {
+  document.getElementById('gift').style.display = 'none';
+  const ov = document.getElementById('overlay');
+  ov.style.display = 'flex';
+  ov.style.animation = 'fadeIn .4s ease';
+  stopConfetti();
+}
+
+/* ── HUG ── */
+let hugTimer;
+function sendHug() {
+  const msg = document.getElementById('hug-msg');
+  msg.classList.add('show');
+  clearTimeout(hugTimer);
+  hugTimer = setTimeout(() => msg.classList.remove('show'), 3200);
+}
+
+/* ── CONFETTI ── */
+let confRAF, confCtx, pieces = [];
+
+const COLORS = ['#f5a623','#c0392b','#e07b00','#f1c40f','#d4540a','#e74c3c','#fff200'];
+
+function startConfetti() {
+  const c = document.getElementById('confetti-canvas');
+  confCtx = c.getContext('2d');
+  resizeConf();
+  window.addEventListener('resize', resizeConf);
+  for (let i = 0; i < 55; i++) pieces.push(makePiece(true));
+  confLoop();
+}
+
+function stopConfetti() {
+  cancelAnimationFrame(confRAF);
+  pieces = [];
+  if (confCtx) confCtx.clearRect(0, 0, confCtx.canvas.width, confCtx.canvas.height);
+}
+
+function resizeConf() {
+  const c = document.getElementById('confetti-canvas');
+  c.width = window.innerWidth; c.height = window.innerHeight;
+}
+
+function makePiece(random) {
+  const shapes = ['rect','circle','tri'];
+  return {
+    x:     Math.random() * window.innerWidth,
+    y:     random ? Math.random() * -window.innerHeight : -(10 + Math.random() * 10),
+    w:     6 + Math.random() * 10,
+    h:     4 + Math.random() * 8,
+    speed: .8 + Math.random() * 1.4,
+    drift: (Math.random() - .5) * .9,
+    spin:  (Math.random() - .5) * .08,
+    angle: Math.random() * Math.PI * 2,
+    color: COLORS[Math.floor(Math.random() * COLORS.length)],
+    shape: shapes[Math.floor(Math.random() * shapes.length)],
+    opacity: .75 + Math.random() * .25,
+  };
+}
+
+function drawPiece(p) {
+  confCtx.save();
+  confCtx.translate(p.x, p.y);
+  confCtx.rotate(p.angle);
+  confCtx.globalAlpha = p.opacity;
+  confCtx.fillStyle   = p.color;
+  confCtx.beginPath();
+  if (p.shape === 'rect') {
+    confCtx.rect(-p.w / 2, -p.h / 2, p.w, p.h);
+  } else if (p.shape === 'circle') {
+    confCtx.arc(0, 0, p.w / 2, 0, Math.PI * 2);
+  } else {
+    confCtx.moveTo(0, -p.h);
+    confCtx.lineTo(p.w / 2, p.h / 2);
+    confCtx.lineTo(-p.w / 2, p.h / 2);
+    confCtx.closePath();
+  }
+  confCtx.fill();
+  confCtx.restore();
+}
+
+function confLoop() {
+  const c = document.getElementById('confetti-canvas');
+  confCtx.clearRect(0, 0, c.width, c.height);
+  for (const p of pieces) {
+    p.y     += p.speed;
+    p.x     += p.drift + Math.sin(p.y * .012) * .5;
+    p.angle += p.spin;
+    if (p.y > c.height + 15) Object.assign(p, makePiece(false));
+    drawPiece(p);
+  }
+  confRAF = requestAnimationFrame(confLoop);
+}
+
+document.getElementById('mom-name').addEventListener('keydown', e => {
+  if (e.key === 'Enter') startGift();
+});
+</script>
+</body>
+</html>

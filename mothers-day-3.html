@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tu premio del Día de las Madres 🎟️</title>
+  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Dancing+Script:wght@600;700&family=Nunito:ital,wght@0,400;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: #0d0020;
+      font-family: 'Nunito', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    /* ── STARS BG ── */
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: #fff;
+      animation: twinkle var(--d, 3s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+    @keyframes twinkle { 0%,100% { opacity: .15 } 50% { opacity: .9 } }
+    @keyframes fadeIn  { from { opacity: 0 } to { opacity: 1 } }
+    @keyframes fadeOut { from { opacity: 1 } to { opacity: 0 } }
+    @keyframes popUp   { from { opacity: 0; transform: scale(.8) translateY(24px) } to { opacity: 1; transform: scale(1) translateY(0) } }
+    @keyframes float   { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
+    @keyframes shake   { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-3deg)} 75%{transform:rotate(3deg)} }
+    @keyframes burst   { 0%{ transform: scale(0); opacity: 1 } 100%{ transform: scale(3); opacity: 0 } }
+    @keyframes slideDown { from { opacity:0; transform:translateY(-20px) } to { opacity:1; transform:translateY(0) } }
+    @keyframes stampIn { from { opacity:0; transform:scale(2) rotate(-15deg) } to { opacity:1; transform:scale(1) rotate(-12deg) } }
+    @keyframes confettiFall { to { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
+
+    /* ════════════════════════════════════
+       OVERLAY — lottery ticket style
+    ════════════════════════════════════ */
+    #overlay {
+      position: fixed; inset: 0;
+      z-index: 200;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(13,0,32,.95);
+      backdrop-filter: blur(6px);
+      animation: fadeIn .4s ease;
+    }
+
+    .ticket {
+      background: #fffcf0;
+      border-radius: 16px;
+      width: 92%;
+      max-width: 480px;
+      box-shadow: 0 0 0 4px #f5c842, 0 0 0 8px #0d0020, 0 30px 80px rgba(0,0,0,.7);
+      animation: popUp .5s cubic-bezier(.34,1.56,.64,1);
+      overflow: hidden;
+    }
+
+    .ticket-top {
+      background: linear-gradient(135deg, #6b0f8e, #c0392b, #f5a623);
+      padding: 24px 28px 20px;
+      text-align: center;
+      position: relative;
+    }
+
+    .ticket-top::after {
+      content: '';
+      position: absolute;
+      bottom: -12px; left: 0; right: 0;
+      height: 24px;
+      background: #fffcf0;
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    }
+
+    .ticket-series {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.7);
+      margin-bottom: 6px;
+    }
+
+    .ticket-title {
+      font-family: 'Abril Fatface', serif;
+      font-size: 28px;
+      color: #fff;
+      line-height: 1.1;
+      text-shadow: 0 2px 10px rgba(0,0,0,.3);
+    }
+
+    .ticket-emoji {
+      font-size: 40px;
+      display: block;
+      margin-bottom: 8px;
+      animation: float 2.5s ease-in-out infinite;
+    }
+
+    .ticket-body {
+      padding: 32px 28px 28px;
+    }
+
+    .field-row { margin-bottom: 18px; }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: #7b1c10;
+      margin-bottom: 6px;
+    }
+
+    .field-input, .field-textarea {
+      width: 100%;
+      border: 2px solid #f5c842;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #1a0040;
+      background: #fffef5;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .field-input:focus, .field-textarea:focus {
+      border-color: #c0392b;
+      box-shadow: 0 0 0 3px rgba(192,57,43,.15);
+    }
+
+    .field-textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+    .field-hint { font-size: 12px; color: #a07030; margin-top: 5px; }
+
+    .ticket-perforated {
+      border-top: 2px dashed #d4b060;
+      margin: 4px 0 20px;
+    }
+
+    .btn-ticket {
+      display: block; width: 100%; padding: 15px;
+      background: linear-gradient(135deg, #c0392b, #f5a623);
+      color: #fff;
+      font-family: 'Nunito', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      border: none; border-radius: 12px;
+      cursor: pointer;
+      letter-spacing: .04em;
+      box-shadow: 0 6px 20px rgba(192,57,43,.5);
+      transition: transform .15s, box-shadow .15s;
+    }
+    .btn-ticket:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(192,57,43,.6); }
+
+    /* ════════════════════════════════════
+       GIFT PAGE
+    ════════════════════════════════════ */
+    #gift {
+      display: none;
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 40px 20px 60px;
+    }
+
+    .re-edit {
+      position: fixed; top: 16px; right: 16px; z-index: 50;
+      background: rgba(245,200,66,.15);
+      border: 1.5px solid #f5c842;
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px; font-weight: 800;
+      color: #f5c842;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: background .2s;
+    }
+    .re-edit:hover { background: rgba(245,200,66,.25); }
+
+    /* ── SCRATCH CARD ── */
+    .card-container {
+      position: relative;
+      width: 100%;
+      max-width: 580px;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 0 0 3px #f5c842, 0 0 0 7px rgba(245,200,66,.2), 0 30px 80px rgba(0,0,0,.6);
+      cursor: crosshair;
+      animation: popUp .6s cubic-bezier(.34,1.56,.64,1);
+    }
+
+    /* THE REVEAL LAYER (underneath) */
+    .reveal {
+      background: #12002e;
+      padding: 50px 36px 44px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      min-height: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .reveal::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 30% 30%, rgba(139,0,180,.3) 0%, transparent 60%),
+                  radial-gradient(ellipse at 70% 70%, rgba(192,57,43,.25) 0%, transparent 60%);
+    }
+
+    .reveal-badge {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+      color: #f5c842;
+      opacity: .8;
+      position: relative;
+    }
+
+    .reveal-congrats {
+      font-family: 'Abril Fatface', serif;
+      font-size: clamp(28px, 7vw, 46px);
+      color: #f5c842;
+      line-height: 1.1;
+      position: relative;
+      text-shadow: 0 0 30px rgba(245,200,66,.4);
+    }
+
+    .reveal-name {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(36px, 9vw, 64px);
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.1;
+      position: relative;
+    }
+
+    .reveal-divider {
+      display: flex; align-items: center; gap: 12px;
+      width: 100%; max-width: 360px;
+      position: relative;
+    }
+    .reveal-divider-line {
+      flex: 1; height: 1px;
+      background: linear-gradient(90deg, transparent, #f5c84280, transparent);
+    }
+    .reveal-divider-dot { color: #f5c842; font-size: 18px; }
+
+    .reveal-msg {
+      font-size: clamp(14px, 2vw, 16px);
+      line-height: 1.9;
+      color: rgba(255,255,255,.85);
+      font-style: italic;
+      max-width: 420px;
+      white-space: pre-line;
+      position: relative;
+    }
+
+    .reveal-stamp {
+      position: absolute;
+      bottom: 18px; right: 18px;
+      background: rgba(192,57,43,.2);
+      border: 2.5px solid #c0392b;
+      border-radius: 50%;
+      width: 72px; height: 72px;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column;
+      font-family: 'Abril Fatface', serif;
+      font-size: 9px;
+      color: #c0392b;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      line-height: 1.3;
+      transform: rotate(-12deg);
+      opacity: 0;
+      transition: opacity .6s;
+    }
+    .reveal-stamp.show { opacity: 1; animation: stampIn .5s ease forwards; }
+    .reveal-stamp span { font-size: 20px; }
+
+    /* THE SCRATCH CANVAS (on top) */
+    #scratch {
+      position: absolute;
+      inset: 0;
+      cursor: crosshair;
+      z-index: 5;
+      border-radius: 20px;
+      transition: opacity .8s ease;
+    }
+    #scratch.fading { opacity: 0; pointer-events: none; }
+
+    /* HINT TEXT */
+    .scratch-hint {
+      margin-top: 18px;
+      font-size: 14px;
+      font-weight: 700;
+      color: rgba(245,200,66,.7);
+      letter-spacing: .06em;
+      animation: float 2s ease-in-out infinite;
+      text-align: center;
+      transition: opacity .5s;
+    }
+    .scratch-hint.done { opacity: 0; }
+
+    /* PROGRESS BAR */
+    .scratch-progress {
+      width: 100%;
+      max-width: 580px;
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .progress-bar {
+      flex: 1;
+      height: 6px;
+      background: rgba(255,255,255,.1);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #c0392b, #f5c842);
+      border-radius: 3px;
+      width: 0%;
+      transition: width .1s;
+    }
+    .progress-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: rgba(245,200,66,.7);
+      min-width: 38px;
+      text-align: right;
+    }
+
+    /* REASONS (shown after reveal) */
+    .reasons-section {
+      width: 100%;
+      max-width: 580px;
+      margin-top: 50px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity .8s ease, transform .8s ease;
+    }
+    .reasons-section.visible { opacity: 1; transform: translateY(0); }
+
+    .reasons-title {
+      font-family: 'Abril Fatface', serif;
+      font-size: clamp(20px, 4vw, 28px);
+      color: #f5c842;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .reasons-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+    }
+
+    .reason-card {
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(245,200,66,.2);
+      border-radius: 14px;
+      padding: 18px 16px;
+      text-align: center;
+      transition: background .2s, border-color .2s;
+      animation: slideDown .5s ease both;
+    }
+    .reason-card:hover { background: rgba(255,255,255,.1); border-color: rgba(245,200,66,.5); }
+
+    .reason-icon { font-size: 26px; display: block; margin-bottom: 8px; }
+    .reason-text { font-size: 13px; line-height: 1.6; color: rgba(255,255,255,.8); font-weight: 700; }
+
+    /* SHARE BUTTON */
+    .share-btn {
+      margin-top: 36px;
+      background: transparent;
+      border: 2px solid #f5c842;
+      border-radius: 50px;
+      padding: 12px 32px;
+      color: #f5c842;
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: .05em;
+      transition: background .2s, color .2s;
+    }
+    .share-btn:hover { background: #f5c842; color: #0d0020; }
+
+    /* CONFETTI PIECES */
+    .confetti-piece {
+      position: fixed;
+      width: 10px; height: 14px;
+      top: -20px;
+      border-radius: 2px;
+      animation: confettiFall linear forwards;
+      pointer-events: none;
+      z-index: 300;
+    }
+
+    @media (max-width: 480px) {
+      .reveal { padding: 38px 22px 36px; min-height: 370px; }
+      .ticket-body { padding: 28px 20px 22px; }
+      .ticket-top { padding: 20px 22px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- STARS -->
+<div class="stars" id="stars"></div>
+
+<!-- ══════════════════ OVERLAY ══════════════════ -->
+<div id="overlay">
+  <div class="ticket">
+    <div class="ticket-top">
+      <span class="ticket-emoji">🎟️</span>
+      <p class="ticket-series">Lotería del Amor · Edición Especial</p>
+      <h1 class="ticket-title">¡Raspa y gana<br />su corazón!</h1>
+    </div>
+    <div class="ticket-body">
+      <div class="field-row">
+        <label class="field-label" for="mom-name">Nombre del premio mayor 👑</label>
+        <input class="field-input" id="mom-name" type="text" placeholder="p. ej. Mamá, Rosario, Amá, Jefa…" maxlength="40" />
+      </div>
+      <div class="ticket-perforated"></div>
+      <div class="field-row">
+        <label class="field-label" for="custom-msg">Mensaje secreto para revelar</label>
+        <textarea class="field-textarea" id="custom-msg" placeholder="Déjalo en blanco y yo lo escribo con todo el amor…" maxlength="500"></textarea>
+        <p class="field-hint">✨ Opcional — si no, yo escribo algo hermoso por ti</p>
+      </div>
+      <button class="btn-ticket" onclick="startGift()">¡Generar mi tarjeta! 🎟️</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ GIFT PAGE ══════════════════ -->
+<div id="gift">
+  <button class="re-edit" onclick="rePersonalize()">✏️ Personalizar</button>
+
+  <!-- SCRATCH CARD -->
+  <div class="card-container" id="card-container">
+    <!-- REVEAL LAYER -->
+    <div class="reveal" id="reveal">
+      <p class="reveal-badge">🎟️ Lotería del Amor · Premio Mayor</p>
+      <h2 class="reveal-congrats">¡Feliz Día<br />de las Madres!</h2>
+      <p class="reveal-name" id="display-name">Mamá</p>
+      <div class="reveal-divider">
+        <div class="reveal-divider-line"></div>
+        <span class="reveal-divider-dot">✦</span>
+        <div class="reveal-divider-line"></div>
+      </div>
+      <p class="reveal-msg" id="display-msg"></p>
+      <div class="reveal-stamp" id="stamp">
+        <span>🏆</span>
+        GANADORA
+      </div>
+    </div>
+    <!-- SCRATCH CANVAS -->
+    <canvas id="scratch"></canvas>
+  </div>
+
+  <p class="scratch-hint" id="scratch-hint">✨ Raspa con el dedo o el mouse para revelar tu regalo ✨</p>
+
+  <div class="scratch-progress">
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <span class="progress-label" id="progress-label">0%</span>
+  </div>
+
+  <!-- REASONS -->
+  <div class="reasons-section" id="reasons">
+    <h3 class="reasons-title">Tus premios de por vida 🌟</h3>
+    <div class="reasons-grid">
+      <div class="reason-card" style="animation-delay:.1s">
+        <span class="reason-icon">🫂</span>
+        <p class="reason-text">Abrazos que curan cualquier cosa</p>
+      </div>
+      <div class="reason-card" style="animation-delay:.2s">
+        <span class="reason-icon">🌮</span>
+        <p class="reason-text">Una sazón que nadie en el mundo replica</p>
+      </div>
+      <div class="reason-card" style="animation-delay:.3s">
+        <span class="reason-icon">💪</span>
+        <p class="reason-text">Una fuerza que asombra a todos</p>
+      </div>
+      <div class="reason-card" style="animation-delay:.4s">
+        <span class="reason-icon">😂</span>
+        <p class="reason-text">Una risa que alegra hasta los peores días</p>
+      </div>
+      <div class="reason-card" style="animation-delay:.5s">
+        <span class="reason-icon">🧠</span>
+        <p class="reason-text">Consejos que siempre dan en el clavo</p>
+      </div>
+      <div class="reason-card" style="animation-delay:.6s">
+        <span class="reason-icon">❤️</span>
+        <p class="reason-text">Un amor sin fin y sin condiciones</p>
+      </div>
+    </div>
+    <div style="text-align:center">
+      <button class="share-btn" onclick="rePersonalize()">🔗 Personalizar para tu mamá</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── STARS ── */
+(function() {
+  const container = document.getElementById('stars');
+  for (let i = 0; i < 120; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = 1 + Math.random() * 2.5;
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      top:${Math.random()*100}%;
+      left:${Math.random()*100}%;
+      --d:${2+Math.random()*4}s;
+      --delay:${Math.random()*4}s;
+    `;
+    container.appendChild(s);
+  }
+})();
+
+/* ── DEFAULT MESSAGE ── */
+const DEFAULT =
+`No hay sorteo, ni boleto, ni lotería en el mundo que valga lo que tú.
+
+Gracias por apostar siempre por nosotros. Por regalarnos tu tiempo, tu paciencia y tu amor — sin esperar nada a cambio.
+
+Hoy, el premio mayor eres tú.
+
+¡Feliz Día de las Madres! ❤️`;
+
+/* ── START GIFT ── */
+function startGift() {
+  const name = document.getElementById('mom-name').value.trim() || 'Mamá';
+  const msg  = document.getElementById('custom-msg').value.trim() || DEFAULT;
+  document.getElementById('display-name').textContent = name;
+  document.getElementById('display-msg').textContent  = msg;
+
+  const ov = document.getElementById('overlay');
+  ov.style.animation = 'fadeOut .45s ease forwards';
+  setTimeout(() => {
+    ov.style.display = 'none';
+    const g = document.getElementById('gift');
+    g.style.display = 'flex';
+    g.style.animation = 'fadeIn .5s ease';
+    initScratch();
+  }, 440);
+}
+
+/* ── RE-PERSONALIZE ── */
+function rePersonalize() {
+  document.getElementById('gift').style.display = 'none';
+  revealed = false;
+  scratchedPixels = 0;
+  document.getElementById('scratch').classList.remove('fading');
+  document.getElementById('scratch-hint').classList.remove('done');
+  document.getElementById('reasons').classList.remove('visible');
+  document.getElementById('stamp').classList.remove('show');
+  document.getElementById('progress-fill').style.width = '0%';
+  document.getElementById('progress-label').textContent = '0%';
+  const ov = document.getElementById('overlay');
+  ov.style.display = 'flex';
+  ov.style.animation = 'fadeIn .4s ease';
+}
+
+/* ── SCRATCH ── */
+let canvas, ctx, isDrawing = false, revealed = false, scratchedPixels = 0;
+const BRUSH = 44;
+
+function initScratch() {
+  canvas = document.getElementById('scratch');
+  const reveal = document.getElementById('reveal');
+  const w = reveal.offsetWidth;
+  const h = reveal.offsetHeight;
+  canvas.width  = w;
+  canvas.height = h;
+  ctx = canvas.getContext('2d');
+
+  /* Golden base fill */
+  const grad = ctx.createLinearGradient(0, 0, w, h);
+  grad.addColorStop(0,   '#c8860a');
+  grad.addColorStop(.35, '#f5c842');
+  grad.addColorStop(.65, '#e8a020');
+  grad.addColorStop(1,   '#c8860a');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  /* Shimmer lines */
+  ctx.globalAlpha = .08;
+  for (let i = 0; i < w; i += 20) {
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(i, 0, 8, h);
+  }
+  ctx.globalAlpha = 1;
+
+  /* Texture dots */
+  ctx.globalAlpha = .06;
+  ctx.fillStyle = '#000';
+  for (let x = 0; x < w; x += 8) {
+    for (let y = 0; y < h; y += 8) {
+      if (Math.random() > .5) ctx.fillRect(x, y, 2, 2);
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  /* "Raspa aquí" text */
+  ctx.save();
+  ctx.globalAlpha = .55;
+  ctx.fillStyle = '#7a4d00';
+  ctx.font = 'bold 13px Nunito, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const lines = ['✦  R A S P A  A Q U Í  ✦', '(desliza el dedo o el mouse)'];
+  const cx = w / 2, cy = h / 2;
+  ctx.font = 'bold 18px Nunito, sans-serif';
+  ctx.fillText(lines[0], cx, cy - 14);
+  ctx.font = '13px Nunito, sans-serif';
+  ctx.fillText(lines[1], cx, cy + 14);
+  ctx.restore();
+
+  /* Big lottery ticket number */
+  ctx.save();
+  ctx.globalAlpha = .12;
+  ctx.fillStyle = '#5a3000';
+  ctx.font = 'bold 80px Nunito, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('💛', w * .15, h * .25);
+  ctx.fillText('💛', w * .85, h * .75);
+  ctx.restore();
+
+  /* Event listeners */
+  canvas.addEventListener('mousedown',  startDraw);
+  canvas.addEventListener('mousemove',  draw);
+  canvas.addEventListener('mouseup',    endDraw);
+  canvas.addEventListener('mouseleave', endDraw);
+  canvas.addEventListener('touchstart', startDraw, { passive: true });
+  canvas.addEventListener('touchmove',  draw,      { passive: true });
+  canvas.addEventListener('touchend',   endDraw);
+}
+
+function getPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  const src  = e.touches ? e.touches[0] : e;
+  return { x: src.clientX - rect.left, y: src.clientY - rect.top };
+}
+
+function startDraw(e) { isDrawing = true; scratch(getPos(e)); }
+function endDraw()    { isDrawing = false; }
+
+function draw(e) {
+  if (!isDrawing || revealed) return;
+  scratch(getPos(e));
+}
+
+function scratch({ x, y }) {
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.beginPath();
+  ctx.arc(x, y, BRUSH, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+  checkProgress();
+}
+
+function checkProgress() {
+  const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  let transparent = 0;
+  for (let i = 3; i < data.length; i += 4) {
+    if (data[i] < 128) transparent++;
+  }
+  const total = canvas.width * canvas.height;
+  const pct   = Math.round((transparent / total) * 100);
+
+  document.getElementById('progress-fill').style.width  = pct + '%';
+  document.getElementById('progress-label').textContent  = pct + '%';
+
+  if (pct >= 62 && !revealed) fullReveal();
+}
+
+function fullReveal() {
+  revealed = true;
+  canvas.classList.add('fading');
+  document.getElementById('scratch-hint').classList.add('done');
+  document.getElementById('stamp').classList.add('show');
+  setTimeout(() => {
+    document.getElementById('reasons').classList.add('visible');
+  }, 800);
+  fireConfetti();
+}
+
+/* ── CONFETTI BURST ── */
+const CONF_COLORS = ['#f5c842','#c0392b','#fff','#f5a623','#8e44ad','#e74c3c','#FFD700'];
+function fireConfetti() {
+  for (let i = 0; i < 70; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      const color = CONF_COLORS[Math.floor(Math.random() * CONF_COLORS.length)];
+      const left  = 5 + Math.random() * 90;
+      const dur   = 1.5 + Math.random() * 2;
+      const size  = 6 + Math.random() * 10;
+      el.style.cssText = `
+        left:${left}%;
+        background:${color};
+        width:${size}px; height:${size * 1.4}px;
+        border-radius:${Math.random() > .5 ? '50%' : '2px'};
+        animation-duration:${dur}s;
+        animation-delay:0s;
+      `;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), dur * 1000 + 100);
+    }, i * 30);
+  }
+}
+
+/* ── KEYBOARD ── */
+document.getElementById('mom-name').addEventListener('keydown', e => {
+  if (e.key === 'Enter') startGift();
+});
+</script>
+</body>
+</html>
